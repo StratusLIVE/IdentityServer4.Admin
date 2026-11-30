@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Microsoft.Extensions.Logging.Abstractions;
 using FluentAssertions;
 using IdentityServer4.EntityFramework.Options;
 using Microsoft.AspNetCore.Identity;
@@ -82,7 +83,7 @@ namespace Skoruba.IdentityServer4.Admin.UnitTests.Services
                         UserIdentityUserToken,
                         UsersDto<UserDto<string>, string>, RolesDto<RoleDto<string>, string>, UserRolesDto<RoleDto<string>, string>,
                         UserClaimsDto<UserClaimDto<string>, string>, UserProviderDto<string>, UserProvidersDto<UserProviderDto<string>, string>,
-                        RoleClaimsDto<RoleClaimDto<string>, string>, UserClaimDto<string>, RoleClaimDto<string>>>())
+                        RoleClaimsDto<RoleClaimDto<string>, string>, UserClaimDto<string>, RoleClaimDto<string>>>(), NullLoggerFactory.Instance)
                 .CreateMapper();
         }
 
@@ -1464,7 +1465,7 @@ namespace Skoruba.IdentityServer4.Admin.UnitTests.Services
                 var result = await identityService.SetPrimaryUserEmailAddressAsync(user.Id, legacyRow.Id);
 
                 result.Succeeded.Should().BeFalse();
-                auditMock.Verify(x => x.LogEventAsync(It.IsAny<UserEmailAddressSavedEvent>()), Times.Never);
+                auditMock.Verify(x => x.LogEventAsync(It.IsAny<UserEmailAddressSavedEvent>(), It.IsAny<Action<Skoruba.AuditLogging.Configuration.AuditLoggerOptions>>()), Times.Never);
             }
         }
 
@@ -1487,7 +1488,7 @@ namespace Skoruba.IdentityServer4.Admin.UnitTests.Services
                 var result = await identityService.CreateUserEmailAddressAsync(new UserEmailAddressDto { UserId = user.Id, Email = "fourth@example.com" });
 
                 result.Succeeded.Should().BeFalse();
-                auditMock.Verify(x => x.LogEventAsync(It.IsAny<UserEmailAddressSavedEvent>()), Times.Never);
+                auditMock.Verify(x => x.LogEventAsync(It.IsAny<UserEmailAddressSavedEvent>(), It.IsAny<Action<Skoruba.AuditLogging.Configuration.AuditLoggerOptions>>()), Times.Never);
             }
         }
 
@@ -2077,7 +2078,7 @@ namespace Skoruba.IdentityServer4.Admin.UnitTests.Services
             Func<Task> act = () => identityService.DeleteUserAsync(userDto.Id, userDto);
             await act.Should().ThrowAsync<UserFriendlyViewException>();
 
-            auditMock.Verify(x => x.LogEventAsync(It.IsAny<UserDeletedEvent<UserDto<string>>>()), Times.Never);
+            auditMock.Verify(x => x.LogEventAsync(It.IsAny<UserDeletedEvent<UserDto<string>>>(), It.IsAny<Action<Skoruba.AuditLogging.Configuration.AuditLoggerOptions>>()), Times.Never);
         }
     }
 }

@@ -1,4 +1,6 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+# Debian security fixes published after the MCR image was built (2026-11-30 QA scan: libpam, zlib, zstd).
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443

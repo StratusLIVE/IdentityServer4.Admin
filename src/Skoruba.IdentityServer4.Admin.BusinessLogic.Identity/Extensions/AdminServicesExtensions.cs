@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using AutoMapper;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +27,7 @@ namespace Microsoft.Extensions.DependencyInjection
             {
                 foreach (var profileType in builder.ProfileTypes)
                     cfg.AddProfile(profileType);
-            }));
+            }, sp.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
 
             services.AddScoped<IMapper>(sp => new Mapper(sp.GetRequiredService<IConfigurationProvider>(), sp.GetService));
 
